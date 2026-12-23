@@ -273,6 +273,7 @@ const footerGroups = [
       ["/selling-guide", "Selling guide"],
       ["/emi-calculator", "EMI calculator"],
       ["/finance", "Finance information"],
+      ["/insurance", "Car insurance & renewal"],
       ["/saved", "Saved vehicles"],
     ],
   },

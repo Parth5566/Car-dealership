@@ -9,10 +9,12 @@ export function EnquiryForm({
   vehicleId,
   testDrive = false,
   initialMessage = "",
+  insurance = false,
 }: {
   vehicleId?: number;
   testDrive?: boolean;
   initialMessage?: string;
+  insurance?: boolean;
 }) {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false),
@@ -32,6 +34,34 @@ export function EnquiryForm({
         vehicle_id: vehicleId || null,
         source: typeof location !== "undefined" ? location.pathname : "contact",
       };
+      if (insurance) {
+        if (
+          !String(data.insurance_vehicle || "").trim() ||
+          !String(data.message || "").trim()
+        ) {
+          throw new Error(
+            "Enter your car details and a short message so we can help.",
+          );
+        }
+        payload.source = "/insurance";
+        payload.message = [
+          `Insurance enquiry: ${data.insurance_request}`,
+          `Vehicle use: ${data.insurance_vehicle_use}`,
+          `Vehicle: ${String(data.insurance_vehicle || "").trim()}`,
+          ...(data.insurance_expiry
+            ? [`Policy expiry: ${data.insurance_expiry}`]
+            : []),
+          ...(data.insurance_insurer
+            ? [`Current insurer: ${String(data.insurance_insurer).trim()}`]
+            : []),
+          `Message: ${String(data.message || "").trim()}`,
+        ].join("\n");
+        if (payload.message.length > 3000)
+          throw new Error("Please shorten your message to fit the enquiry.");
+        for (const key of Object.keys(payload)) {
+          if (key.startsWith("insurance_")) delete payload[key];
+        }
+      }
       if (testDrive) {
         payload.preferred_at = new Date(
           String(data.preferred_at),
@@ -66,6 +96,43 @@ export function EnquiryForm({
       ) : (
         <>
           <div className="form-grid">
+            {insurance && (
+              <>
+                <Field label="How can we help?">
+                  <select
+                    name="insurance_request"
+                    required
+                    defaultValue="Renew my insurance"
+                  >
+                    <option>Renew my insurance</option>
+                    <option>Buy insurance</option>
+                    <option>Help understanding my current policy</option>
+                  </select>
+                </Field>
+                <Field label="Vehicle use">
+                  <select
+                    name="insurance_vehicle_use"
+                    required
+                    defaultValue="Private car"
+                  >
+                    <option>Private car</option>
+                    <option>Commercial cab (yellow plate)</option>
+                  </select>
+                </Field>
+                <Field
+                  label="Car brand, model and year"
+                  hint="For example, Maruti Suzuki Swift, 2020."
+                >
+                  <input name="insurance_vehicle" required maxLength={160} />
+                </Field>
+                <Field label="Policy expiry date (optional)">
+                  <input type="date" name="insurance_expiry" />
+                </Field>
+                <Field label="Current insurer (optional)">
+                  <input name="insurance_insurer" maxLength={100} />
+                </Field>
+              </>
+            )}
             <Field label="Your name">
               <input
                 name="name"
@@ -118,13 +185,15 @@ export function EnquiryForm({
                 hint={
                   testDrive
                     ? "For example, tell us if you need help arranging your visit."
-                    : "Tell us which vehicle you are interested in or what you would like to ask."
+                    : insurance
+                      ? "Tell us what you need help with. Do not include policy numbers, identity documents, payment details or OTPs."
+                      : "Tell us which vehicle you are interested in or what you would like to ask."
                 }
               >
                 <textarea
                   name={testDrive ? "notes" : "message"}
                   required={!testDrive}
-                  maxLength={3000}
+                  maxLength={insurance ? 2200 : 3000}
                   defaultValue={
                     vehicleId && !testDrive
                       ? "I would like to know more about this vehicle."
@@ -139,17 +208,30 @@ export function EnquiryForm({
             <span>
               I agree to be contacted about this request and have read the{" "}
               <Link href="/policies/privacy">privacy policy</Link> and{" "}
-              <Link href="/policies/buyer-agreement">buyer agreement</Link>.
+              <Link
+                href={
+                  insurance ? "/policies/terms" : "/policies/buyer-agreement"
+                }
+              >
+                {insurance ? "website terms" : "buyer agreement"}
+              </Link>
+              .
             </span>
           </label>
           {error && <Notice error message={error} />}
           <SubmitButton busy={busy}>
-            {testDrive ? "Request a test drive" : "Send enquiry"}
+            {testDrive
+              ? "Request a test drive"
+              : insurance
+                ? "Send insurance enquiry"
+                : "Send enquiry"}
           </SubmitButton>
           <p className="subtle" style={{ marginTop: 14 }}>
             {testDrive
               ? "This is a request, not a confirmed appointment. No payment is collected."
-              : "Your details are used to respond to this enquiry."}
+              : insurance
+                ? "Your request goes to the NCR Wheelz team. Sending it does not start or renew insurance cover, and no payment is collected here."
+                : "Your details are used to respond to this enquiry."}
           </p>
         </>
       )}

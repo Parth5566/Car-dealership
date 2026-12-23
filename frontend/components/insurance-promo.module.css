@@ -1,0 +1,59 @@
+.promo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 32px;
+  padding: 38px;
+  margin-top: 48px;
+  margin-bottom: 48px;
+  background: #16343e;
+  color: #fff;
+  border-radius: 22px;
+}
+.eyebrow {
+  color: #e9bf75;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.promo h2 {
+  color: white;
+  margin: 12px 0;
+  font-size: clamp(24px, 2.8vw, 34px);
+  line-height: 1.2;
+}
+.promo p {
+  margin: 0;
+  color: #d0e0e1;
+  max-width: 600px;
+  line-height: 1.7;
+}
+.art {
+  display: flex;
+  align-items: center;
+  color: #e9bf75;
+}
+@media (max-width: 1000px) {
+  .promo {
+    grid-template-columns: auto 1fr;
+  }
+  .promo > a {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 640px) {
+  .promo {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 26px 22px;
+    width: calc(100% - 32px);
+    margin-top: 28px;
+    margin-bottom: 28px;
+  }
+  .promo > a {
+    grid-column: auto;
+    width: 100%;
+    white-space: normal;
+  }
+}

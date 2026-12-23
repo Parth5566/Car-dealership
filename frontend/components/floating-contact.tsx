@@ -43,7 +43,9 @@ export function FloatingContact({
   const circle = listing ? ` ${styles.onListing}` : "";
   const text = path.startsWith("/vehicles/")
     ? `Hi NCR Wheelz, I'm interested in this vehicle: ${absoluteUrl(path)}`
-    : "Hi NCR Wheelz, I'd like to know more about your vehicles.";
+    : path === "/insurance"
+      ? "Hi NCR Wheelz, I'd like help buying or renewing car insurance."
+      : "Hi NCR Wheelz, I'd like to know more about your vehicles.";
   return (
     <>
       {listing && (

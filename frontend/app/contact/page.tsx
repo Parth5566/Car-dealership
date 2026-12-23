@@ -38,7 +38,7 @@ export default async function Page({
     typeof params.valuation === "string"
       ? params.valuation.trim().slice(0, 1200)
       : "";
-  const { data } = await serverApi<Settings>("/settings");
+  const { data } = await serverApi<Settings>("/settings", 60);
   const business = resolveBusiness(data || {});
   return (
     <div className={styles.page}>

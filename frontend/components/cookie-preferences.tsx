@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 export function CookiePreferences() {
   const [choice, setChoice] = useState<string | null>(null);
   const [error, setError] = useState(false);
+  const [applied, setApplied] = useState(false);
   useEffect(() => {
     try {
       setChoice(localStorage.getItem("nw_cookie_preferences"));
@@ -17,6 +18,9 @@ export function CookiePreferences() {
       // Reload stops any already-loaded analytics script when consent is withdrawn.
       window.location.reload();
     } catch {
+      // Analytics needs a saved choice, so it stays off when nothing can be saved.
+      setChoice("essential-only");
+      setApplied(true);
       setError(true);
     }
   }
@@ -49,8 +53,10 @@ export function CookiePreferences() {
       </div>
       {error && (
         <p role="alert" className="notice error">
-          Browser storage is unavailable, so your preference could not be saved.
-          Analytics remains disabled unless a previous choice was saved.
+          Browser storage is unavailable, so your preference could not be saved.{" "}
+          {applied
+            ? "Essential storage only is applied for this page."
+            : "Analytics remains disabled unless a previous choice was saved."}
         </p>
       )}
     </div>

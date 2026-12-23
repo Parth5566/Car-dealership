@@ -10,7 +10,7 @@ export const business = {
   // wa.me format: country code + number, digits only.
   whatsapp: "919958125967",
   // Floating call button (bottom-left on every public page).
-  callButton: { display: "96502 01495", href: "tel:+919650201495" },
+  callButton: { display: "99581 25967", href: "tel:+919958125967" },
   instagram: "https://www.instagram.com/ncrwheels2026",
   hours: "9:00 AM – 10:00 PM",
   address: "Tilak Nagar, New Delhi, India",
@@ -20,11 +20,19 @@ export const business = {
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3501.599384757887!2d77.0833171!3d28.6417666!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d05eddd44b5a5%3A0x874509b298176a05!2sNCR%20Wheelz!5e0!3m2!1sen!2sin!4v1792351019300!5m2!1sen!2sin",
 };
 export function resolveBusiness(settings: Partial<Settings> = {}) {
+  const whatsapp = settings.contact_customized
+    ? settings.whatsapp || ""
+    : settings.whatsapp || business.whatsapp;
+  const callButton = {
+    display: whatsapp ? `+${whatsapp}` : "",
+    href: whatsapp ? `tel:+${whatsapp}` : "",
+  };
   if (!settings.contact_customized)
     return {
       ...business,
       name: settings.business_name || business.name,
-      whatsapp: settings.whatsapp || business.whatsapp,
+      whatsapp,
+      callButton,
     };
   const phones = [settings.phone || "", settings.phone_secondary || ""]
     .filter(Boolean)
@@ -41,8 +49,8 @@ export function resolveBusiness(settings: Partial<Settings> = {}) {
     email: settings.email || "",
     address: settings.address || "",
     hours: settings.hours || "",
-    whatsapp: settings.whatsapp || "",
-    callButton: business.callButton,
+    whatsapp,
+    callButton,
     instagram: business.instagram,
     mapsUrl:
       settings.maps_url ||

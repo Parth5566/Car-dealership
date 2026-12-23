@@ -15,6 +15,9 @@ if (indexNowKey && !/^[a-zA-Z0-9-]{8,128}$/.test(indexNowKey))
   throw new Error(
     "INDEXNOW_KEY must contain 8 to 128 letters, numbers or hyphens.",
   );
+const storageDriver = (process.env.STORAGE_DRIVER || "local").trim();
+if (!["local", "database"].includes(storageDriver))
+  throw new Error("Set STORAGE_DRIVER to local or database.");
 module.exports = {
   email: require("../lib/email-config").emailConfig(),
   production,
@@ -26,6 +29,8 @@ module.exports = {
     "../..",
     process.env.STORAGE_DIR || "./storage",
   ),
+  // "database" also keeps uploads in MySQL, for hosts without a persistent disk.
+  storageDriver,
   secure: production || process.env.COOKIE_SECURE === "true",
   // Canonical public origin; must match the frontend's NEXT_PUBLIC_SITE_URL.
   siteUrl: site.origin,

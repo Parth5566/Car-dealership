@@ -64,7 +64,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { data } = await serverApi<Settings>("/settings");
+  const { data } = await serverApi<Settings>("/settings", 60);
   return (
     <html lang="en-IN" data-scroll-behavior="smooth">
       <body>

@@ -19,10 +19,11 @@ import { HomeReading } from "@/components/editorial-guide";
 import { Faq } from "@/components/faq";
 import { CorporateCabs } from "@/components/corporate-cabs";
 import { RecentBlogPosts } from "@/components/recent-blog-posts";
+import { InsurancePromo } from "@/components/insurance-promo";
 import heroStyles from "./home-hero.module.css";
 export const metadata = pageMetadata("/");
 export default async function Home() {
-  const settings = await serverApi<Settings>("/settings");
+  const settings = await serverApi<Settings>("/settings", 60);
   return (
     <>
       <PageSchema path="/" />
@@ -162,6 +163,7 @@ export default async function Home() {
           </Link>
         </section>
         <HomeJourney />
+        <InsurancePromo />
         <HomeReading />
         <RecentBlogPosts />
         <section className="container sell-banner">

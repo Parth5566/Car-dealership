@@ -15,7 +15,7 @@ import { serverApi } from "@/lib/server";
 import type { Settings } from "@/lib/types";
 export const metadata = pageMetadata("/about");
 export default async function Page() {
-  const { data: settings } = await serverApi<Settings>("/settings");
+  const { data: settings } = await serverApi<Settings>("/settings", 60);
   return (
     <>
       <PageSchema path="/about" />

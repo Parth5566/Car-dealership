@@ -1,14 +1,17 @@
 const express = require("express");
 const multer = require("multer");
 const sharp = require("sharp");
-const fs = require("node:fs/promises");
-const path = require("node:path");
 const crypto = require("node:crypto");
-const env = require("../config/env");
 const { query, transaction } = require("../config/db");
 const { authenticate, allow, permissions } = require("../middleware/auth");
 const { wrap, fail, id, z, requirements } = require("../lib/core");
 const { audit, history } = require("../lib/store");
+const {
+  saveFile,
+  removeFile,
+  filePath,
+  imagePath,
+} = require("../lib/file-store");
 const { ownSubmission, editable } = require("./account");
 const { publicWhere } = require("./public");
 const router = express.Router();
@@ -23,7 +26,7 @@ async function discardStored(key) {
   ];
   for (const filename of keys) {
     try {
-      await fs.rm(path.join(env.storage, filename), { force: true });
+      await removeFile(filename);
     } catch (error) {
       console.error(
         JSON.stringify({ event: "upload_cleanup_failed", code: error.code }),
@@ -78,16 +81,12 @@ async function nextPhotoOrder(field, ownerId, db) {
   return photos.length;
 }
 async function save(buffer, ext) {
-  await fs.mkdir(env.storage, { recursive: true, mode: 0o700 });
   const key = crypto.randomUUID() + "." + ext;
   try {
-    await fs.writeFile(path.join(env.storage, key), buffer, {
-      mode: 0o600,
-      flag: "wx",
-    });
+    await saveFile(key, buffer);
     if (ext === "webp") {
-      await fs.writeFile(
-        path.join(env.storage, key.replace(".webp", ".thumb.webp")),
+      await saveFile(
+        key.replace(".webp", ".thumb.webp"),
         await sharp(buffer)
           .resize({
             width: 600,
@@ -97,7 +96,6 @@ async function save(buffer, ext) {
           })
           .webp({ quality: 78 })
           .toBuffer(),
-        { mode: 0o600, flag: "wx" },
       );
     }
     return key;
@@ -154,15 +152,7 @@ router.get(
     if (!img) fail(404, "Image unavailable");
     res.type("webp");
     res.set("Cache-Control", "public, max-age=3600");
-    let key = img.storage_key;
-    if (req.query.size === "thumb") {
-      const thumb = key.replace(".webp", ".thumb.webp");
-      try {
-        await fs.access(path.join(env.storage, thumb));
-        key = thumb;
-      } catch {}
-    }
-    res.sendFile(path.join(env.storage, key));
+    res.sendFile(await imagePath(img.storage_key, req.query.size === "thumb"));
   }),
 );
 router.get(
@@ -184,15 +174,7 @@ router.get(
     )
       fail(404, "Image unavailable");
     res.type("webp");
-    let key = img.storage_key;
-    if (req.query.size === "thumb") {
-      const thumb = key.replace(".webp", ".thumb.webp");
-      try {
-        await fs.access(path.join(env.storage, thumb));
-        key = thumb;
-      } catch {}
-    }
-    res.sendFile(path.join(env.storage, key));
+    res.sendFile(await imagePath(img.storage_key, req.query.size === "thumb"));
   }),
 );
 router.post(
@@ -396,7 +378,7 @@ router.get(
       "Content-Disposition",
       `attachment; filename="${d.type}.${d.mime === "application/pdf" ? "pdf" : "webp"}"`,
     );
-    res.sendFile(path.join(env.storage, d.storage_key));
+    res.sendFile(await filePath(d.storage_key));
   }),
 );
 router.post(

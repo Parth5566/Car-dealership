@@ -4,6 +4,10 @@ const pool = mysql.createPool(env.db);
 // Pin server-side DATETIME defaults and comparisons to UTC on every connection.
 pool.on("connection", (connection) => {
   connection.query("SET time_zone = '+00:00'");
+  // Reads that follow a row lock must see what the previous holder committed.
+  // TiDB fixes a REPEATABLE READ snapshot at BEGIN, before the lock is granted,
+  // which would let concurrent requests both insert "only once" records.
+  connection.query("SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED");
 });
 const query = async (sql, values = [], db = pool) =>
   (await db.execute(sql, values))[0];

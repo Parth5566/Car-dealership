@@ -13,6 +13,16 @@ export default {
     if (dev) config.cache = { type: "memory" };
     return config;
   },
+  // Pages from the previous website that Google still has indexed.
+  async redirects() {
+    return [
+      { source: "/index.html", destination: "/", permanent: true },
+      { source: "/about.html", destination: "/about", permanent: true },
+      { source: "/cars.html", destination: "/cars", permanent: true },
+      { source: "/contact.html", destination: "/contact", permanent: true },
+      { source: "/discount.html", destination: "/discounts", permanent: true },
+    ];
+  },
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: `${api}/api/v1/:path*` }];
   },

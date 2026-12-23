@@ -197,6 +197,16 @@ test("blog articles have canonical sharing metadata, matching article schema and
   assert.equal(metadata.robots.googleBot["max-image-preview"], "large");
   assert.equal(metadata.openGraph.publishedTime, blogPost.published_at);
   assert.equal(metadata.twitter.description, blogPost.excerpt);
+  assert.deepEqual(metadata.twitter.images, [
+    {
+      url: "https://ncrwheelz.com/api/v1/blog-media/2",
+      alt: blogPost.cover_alt,
+    },
+  ]);
+  const articleSchema = blogSchema(blogPost)["@graph"][0];
+  assert.equal(articleSchema.datePublished, blogPost.published_at);
+  assert.equal(articleSchema.dateModified, blogPost.updated_at);
+  assert.equal(articleSchema.timeRequired, "PT1M");
   assert.equal(
     metadata.openGraph.images[0].url,
     "https://ncrwheelz.com/api/v1/blog-media/2",
@@ -353,7 +363,13 @@ test("robots allow the selling guide and public photos while excluding private a
     "/sell",
     "/account",
     "/account/submissions/1",
+    "/account?tab=profile",
+    "/admin?next=inventory",
     "/admin/offers",
+    "/saved?sort=newest",
+    "/sell?vehicle=7",
+    "/test-drive?vehicle=7",
+    "/session?next=%2Faccount",
     "/api/v1/auth/me",
     "/api/v1/private-images/1",
   ])
@@ -406,6 +422,15 @@ test("sitemap uses the canonical inventory feed and refuses a misleading partial
   ]);
   assert.equal("images" in result.at(-1), false);
   assert.ok(result.some((item) => item.url.endsWith("/selling-guide")));
+  // Every indexable discovery page belongs in the sitemap, including new services.
+  const { publicPages } = load("lib/seo.ts");
+  for (const path of Object.keys(publicPages))
+    assert.ok(
+      result.some((item) => item.url === "https://ncrwheelz.com" + path),
+      path,
+    );
+  assert.ok(result.some((item) => item.url.endsWith("/compare")));
+  assert.ok(result.some((item) => item.url.endsWith("/insurance")));
   const article = result.find((item) =>
     item.url.endsWith("/blog/" + blogPost.slug),
   );
@@ -415,9 +440,7 @@ test("sitemap uses the canonical inventory feed and refuses a misleading partial
   ]);
   assert.ok(
     !result.some((item) =>
-      /\/(admin|account|policies|compare)(\/|$)/.test(
-        new URL(item.url).pathname,
-      ),
+      /\/(admin|account|policies)(\/|$)/.test(new URL(item.url).pathname),
     ),
   );
   const unavailable = modules({
@@ -427,6 +450,23 @@ test("sitemap uses the canonical inventory feed and refuses a misleading partial
     unavailable("app/sitemap.ts").default(),
     /API is unavailable/,
   );
+});
+
+test("indexed pages from the previous website redirect permanently to live pages", async () => {
+  const { default: config } = await import("../next.config.mjs");
+  const redirects = await config.redirects();
+  const { publicPages } = modules()("lib/seo.ts");
+  for (const [source, destination] of [
+    ["/index.html", "/"],
+    ["/about.html", "/about"],
+    ["/cars.html", "/cars"],
+    ["/discount.html", "/discounts"],
+  ]) {
+    const rule = redirects.find((item) => item.source === source);
+    assert.equal(rule?.destination, destination);
+    assert.equal(rule.permanent, true);
+  }
+  for (const rule of redirects) assert.ok(rule.destination in publicPages);
 });
 
 test("manifest and IndexNow key file expose only configured, valid values", async () => {
@@ -488,9 +528,16 @@ test("llms.txt returns readable canonical links without private accounts or inve
     response.headers.get("content-type"),
     "text/plain; charset=utf-8",
   );
+  assert.equal(response.headers.get("cache-control"), "no-store");
   const content = await response.text();
   assert.match(content, /^# NCR Wheelz\n/);
   assert.match(content, /https:\/\/ncrwheelz.com\/cars/);
+  assert.match(content, /https:\/\/ncrwheelz.com\/insurance/);
+  assert.match(content, /https:\/\/ncrwheelz.com\/compare/);
+  assert.match(
+    content,
+    /does not issue policies, collect premiums or retrieve insurance records/,
+  );
   assert.ok(!content.includes("localhost"));
   assert.ok(!content.includes("/account"));
   assert.match(content, /not guaranteed offers/);
@@ -744,4 +791,19 @@ test("public page components render one H1, image alternatives and parseable mat
         );
       }
   }
+});
+
+test("floating call destination follows the configured WhatsApp contact", () => {
+  const { resolveBusiness } = modules()("lib/business.ts");
+  const standard = resolveBusiness();
+  assert.equal(standard.callButton.href, "tel:+" + standard.whatsapp);
+  const customized = resolveBusiness({
+    contact_customized: true,
+    whatsapp: "919811112222",
+  });
+  assert.equal(customized.callButton.href, "tel:+919811112222");
+  assert.equal(
+    resolveBusiness({ contact_customized: true, whatsapp: "" }).callButton.href,
+    "",
+  );
 });

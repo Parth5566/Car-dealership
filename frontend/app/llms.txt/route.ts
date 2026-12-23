@@ -10,7 +10,7 @@ import { policies, policyOrder } from "@/lib/policies";
 export const dynamic = "force-dynamic";
 export async function GET() {
   const [{ data }, { data: blog }] = await Promise.all([
-    serverApi<Settings>("/settings"),
+    serverApi<Settings>("/settings", 60),
     serverApi<BlogPage>("/blog?limit=6"),
   ]);
   const b = resolveBusiness(data || {});
@@ -30,7 +30,7 @@ export async function GET() {
   const content = [
     "# NCR Wheelz",
     "",
-    "> A website for browsing used passenger cars and commercial cabs in Delhi NCR, India, contacting the NCR Wheelz team about buying or selling, and enquiring about corporate cab attachment.",
+    "> NCR Wheelz helps users browse and compare used passenger cars and yellow-plate commercial cabs in Delhi NCR, India, check indicative car values, and enquire about buying, selling, insurance purchase or renewal, and corporate cab attachment.",
     "",
     "Public inventory pages are the source for current vehicle details and availability. Sample listings are for testing and are not real inventory. Enquiries and test-drive requests do not reserve a vehicle. Valuations are indicative estimates, not guaranteed offers; EMI calculations are planning tools, not loan approvals.",
     "",
@@ -51,6 +51,9 @@ export async function GET() {
         ]
       : []),
     "## Services",
+    "- Car insurance purchase and renewal enquiries for private cars and commercial cabs: " +
+      absoluteUrl("/insurance") +
+      ". Requests go to NCR Wheelz for follow-up; the website does not issue policies, collect premiums or retrieve insurance records. The page links to the official VAHAN service for vehicle-record checks.",
     "- Buying used passenger cars and yellow-plate commercial cabs listed on the website.",
     "- Selling a passenger car or commercial cab through a reviewed listing: " +
       absoluteUrl("/selling-guide"),
@@ -71,6 +74,9 @@ export async function GET() {
     "",
   ].join("\n");
   return new Response(content, {
-    headers: { "Content-Type": "text/plain; charset=utf-8" },
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
   });
 }

@@ -3114,3 +3114,114 @@ test("draft auto-save serializes versions, retains edits arriving during a save 
   assert.equal(timer, null);
   view.unmount();
 });
+
+test("insurance enquiries preserve request details and consent in the existing lead API", async () => {
+  const calls = [];
+  let reset = 0;
+  const fields = {
+    name: "Insurance customer",
+    email: "insurance@example.test",
+    phone: "9999999999",
+    insurance_request: "Renew my insurance",
+    insurance_vehicle_use: "Commercial cab (yellow plate)",
+    insurance_vehicle: " Maruti Suzuki Dzire 2021 ",
+    insurance_expiry: "2026-12-01",
+    insurance_insurer: "Example insurer",
+    message: "Please call me about renewing my policy.",
+    consent: "on",
+  };
+  const form = await component(
+    "components/enquiry-form.tsx",
+    "EnquiryForm",
+    {
+      "@/lib/api": {
+        send: (method, data) => ({ method, body: JSON.stringify(data) }),
+        api: async (url, options) => {
+          calls.push({ url, ...options });
+          return { id: 48, message: "Your enquiry has been received." };
+        },
+      },
+    },
+    {
+      FormData: class {
+        constructor() {
+          return Object.entries(fields);
+        }
+      },
+      location: { pathname: "/insurance" },
+    },
+  );
+  let tree = form.render({ insurance: true });
+  await tree.props.onSubmit({
+    preventDefault() {},
+    currentTarget: {
+      reset() {
+        reset++;
+      },
+    },
+  });
+  assert.equal(calls[0].url, "/enquiries");
+  const payload = JSON.parse(calls[0].body);
+  assert.equal(payload.source, "/insurance");
+  assert.equal(payload.consent, true);
+  assert.equal(payload.vehicle_id, null);
+  assert.match(payload.message, /Insurance enquiry: Renew my insurance/);
+  assert.match(payload.message, /Vehicle use: Commercial cab \(yellow plate\)/);
+  assert.match(payload.message, /Vehicle: Maruti Suzuki Dzire 2021\n/);
+  assert.match(payload.message, /Policy expiry: 2026-12-01/);
+  assert.match(payload.message, /Current insurer: Example insurer/);
+  assert.ok(!("insurance_vehicle" in payload));
+  assert.equal(reset, 1);
+  tree = form.render({ insurance: true });
+  assert.ok(
+    nodes(tree).some(
+      (n) => n.type === "Notice" && n.props.message.includes("NCR-48"),
+    ),
+  );
+});
+
+test("insurance enquiry errors retain the form and do not report success", async () => {
+  let reset = false;
+  const form = await component(
+    "components/enquiry-form.tsx",
+    "EnquiryForm",
+    {
+      "@/lib/api": {
+        send: () => ({}),
+        api: async () => {
+          throw new Error("Please try again");
+        },
+      },
+    },
+    {
+      FormData: class {
+        constructor() {
+          return Object.entries({
+            insurance_vehicle: "Swift 2020",
+            message: "Help me renew",
+            insurance_request: "Renew my insurance",
+            insurance_vehicle_use: "Private car",
+          });
+        }
+      },
+    },
+  );
+  const tree = form.render({ insurance: true });
+  await tree.props.onSubmit({
+    preventDefault() {},
+    currentTarget: {
+      reset() {
+        reset = true;
+      },
+    },
+  });
+  assert.equal(reset, false);
+  assert.ok(
+    nodes(form.render({ insurance: true })).some(
+      (n) =>
+        n.type === "Notice" &&
+        n.props.error &&
+        n.props.message === "Please try again",
+    ),
+  );
+});

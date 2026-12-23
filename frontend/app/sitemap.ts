@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { serverApi, site } from "@/lib/server";
 import { publicPages, sitemapDate } from "@/lib/seo";
-// Generated on every request so published posts and live listings appear
-// immediately and disappear when unpublished or archived.
+// Generated on request from feeds reused for up to five minutes. If the API is
+// asleep or down, crawlers get the last complete sitemap instead of an error.
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = Object.keys(publicPages);
@@ -14,10 +14,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         updated_at: string;
         images?: string[];
       }[];
-    }>("/seo/listings"),
+    }>("/seo/listings", 300),
     serverApi<{
       items: { slug: string; updated_at: string; images?: string[] }[];
-    }>("/seo/blog"),
+    }>("/seo/blog", 300),
   ]);
   if (!data || !blog)
     throw new Error("Cannot generate the sitemap while the API is unavailable");

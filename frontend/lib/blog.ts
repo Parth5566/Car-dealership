@@ -110,7 +110,7 @@ export function blogMetadata(post: BlogPost): Metadata {
       card: "summary_large_image",
       title,
       description,
-      images: images.map((image) => image.url),
+      images: images.map(({ url, alt }) => ({ url, alt })),
     },
   };
 }

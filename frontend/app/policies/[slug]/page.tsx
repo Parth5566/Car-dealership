@@ -28,7 +28,7 @@ export default async function Page({ params }: Props) {
   const { slug } = await params;
   const policy = getPolicy(slug);
   if (!policy) notFound();
-  const { data: settings } = await serverApi<Settings>("/settings");
+  const { data: settings } = await serverApi<Settings>("/settings", 60);
   return (
     <PolicyDocument slug={slug} policy={policy} settings={settings || {}} />
   );

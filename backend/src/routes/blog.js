@@ -3,11 +3,10 @@ const multer = require("multer");
 const sharp = require("sharp");
 const crypto = require("node:crypto");
 const fs = require("node:fs/promises");
-const path = require("node:path");
-const env = require("../config/env");
 const { query, transaction } = require("../config/db");
 const { z, id, wrap, fail } = require("../lib/core");
 const { audit } = require("../lib/store");
+const { saveFile, removeFile, filePath } = require("../lib/file-store");
 const { allow } = require("../middleware/auth");
 const { imageIds } = require("../lib/blog-document");
 const {
@@ -122,7 +121,7 @@ async function sendImage(row, res) {
     fail(404, "Photo not found");
   let bytes;
   try {
-    bytes = await fs.readFile(path.join(env.storage, row.storage_key));
+    bytes = await fs.readFile(await filePath(row.storage_key));
   } catch (error) {
     if (error.code === "ENOENT") fail(404, "Photo not found");
     throw error;
@@ -426,14 +425,8 @@ adminRouter.post(
           db,
         );
         if (!post) fail(404, "Post not found");
-        await fs.mkdir(env.storage, { recursive: true, mode: 0o700 });
-        const file = await fs.open(path.join(env.storage, key), "wx", 0o600);
         stored = true;
-        try {
-          await file.writeFile(output.data);
-        } finally {
-          await file.close();
-        }
+        await saveFile(key, output.data, db);
         const result = await query(
           "INSERT INTO nw_blog_media(post_id,storage_key,width,height) VALUES (?,?,?,?)",
           [postId, key, output.info.width, output.info.height],
@@ -444,9 +437,7 @@ adminRouter.post(
       });
     } catch (error) {
       if (stored && !error.commitOutcomeUnknown)
-        await fs
-          .rm(path.join(env.storage, key), { force: true })
-          .catch(() => {});
+        await removeFile(key).catch(() => {});
       throw error;
     }
     res.status(201).json({

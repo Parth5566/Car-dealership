@@ -22,6 +22,12 @@ export const publicPages = {
       "Browse yellow-plate commercial cabs in Delhi NCR. Ask NCR Wheelz about corporate and MNC office cab attachments, available duties and monthly payment terms.",
     name: "Commercial cabs",
   },
+  "/compare": {
+    title: "Compare Used Cars | Prices, Features & Specifications",
+    description:
+      "Compare up to three NCR Wheelz vehicles side by side. Review prices, kilometres driven, fuel, transmission and features to help shortlist your next car.",
+    name: "Compare vehicles",
+  },
   "/about": {
     title: "About Us | Used Vehicles in Delhi NCR",
     description:
@@ -39,6 +45,12 @@ export const publicPages = {
     description:
       "Understand used car loan terms, down payments, interest rates and total repayment. Prepare questions for a lender and explore an indicative EMI.",
     name: "Finance information",
+  },
+  "/insurance": {
+    title: "Car Insurance & Renewal Enquiries in Delhi NCR",
+    description:
+      "Enquire about buying or renewing insurance for your private car or commercial cab with NCR Wheelz. Get help with next steps and find the official policy check.",
+    name: "Car insurance",
   },
   "/emi-calculator": {
     title: "Car Loan EMI Calculator | Monthly Payment Estimate",
