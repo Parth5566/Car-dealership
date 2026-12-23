@@ -902,3 +902,24 @@
     display: none;
   }
 }
+@media (max-width: 700px) {
+  /* The cookie question is a slim bar on phones, not a panel over the page. */
+  .cookie-choices {
+    bottom: 8px !important;
+    left: 8px !important;
+    right: 8px !important;
+    padding: 10px 12px !important;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .cookie-choices > div {
+    margin-top: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+  .cookie-choices .btn {
+    flex: 1;
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}

@@ -75,6 +75,7 @@ export function Analytics() {
   return (
     <aside
       aria-label="Cookie choices"
+      className="cookie-choices"
       style={{
         position: "fixed",
         zIndex: 1000,

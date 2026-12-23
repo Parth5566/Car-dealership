@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test tests/unit.test.js tests/regressions.test.js tests/samples.test.js tests/database.test.js tests/offers.test.js tests/blog.test.js tests/valuation.test.js tests/scrappa.test.js tests/indexnow.test.js tests/email.test.js tests/file-store.test.js tests/qa-web.test.js",
+    "test": "node --test tests/unit.test.js tests/regressions.test.js tests/samples.test.js tests/database.test.js tests/offers.test.js tests/blog.test.js tests/valuation.test.js tests/scrappa.test.js tests/indexnow.test.js tests/email.test.js tests/file-store.test.js tests/mail-relay.test.js tests/qa-web.test.js",
     "test:integration": "node --test --test-concurrency=1 tests/integration.test.js",
     "db:inspect": "node scripts/database.js inspect",
     "db:migrate": "node scripts/database.js migrate",

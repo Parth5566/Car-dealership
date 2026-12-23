@@ -1,10 +1,13 @@
 const env = require("../config/env");
+const { createMailRelay, useMailRelay } = require("./mail-relay");
 
 function createMailTransport(config = env.email, factory) {
   if (!config.pass)
     throw Object.assign(new Error("Save SMTP_PASS in backend/.env"), {
       code: "EMAIL_NOT_CONFIGURED",
     });
+  if (!factory && useMailRelay() && config.host === "smtp.gmail.com")
+    return createMailRelay(config, { secret: env.secret, site: env.siteUrl });
   if (!factory) {
     try {
       factory = require("nodemailer").createTransport;

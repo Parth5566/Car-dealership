@@ -11,6 +11,7 @@
     "test:browser": "node scripts/run-e2e.mjs --browser",
     "test:browser:list": "node scripts/run-e2e.mjs --browser --list",
     "db:inspect": "npm --prefix backend run db:inspect",
+    "password:reset-live": "node backend/scripts/reset-live.js",
     "db:copy-live": "node backend/scripts/copy-database.js",
     "db:migrate": "npm --prefix backend run db:migrate",
     "samples:plan": "node backend/scripts/sample-inventory.js plan",

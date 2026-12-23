@@ -189,4 +189,4 @@ if (require.main === module)
       await target?.end();
     }
   })();
-module.exports = { copyDatabase, typeCast, waitForTables };
+module.exports = { askPassword, copyDatabase, typeCast, waitForTables };

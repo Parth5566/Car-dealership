@@ -27,6 +27,7 @@ export function AuthForm({
     [showPassword, setShowPassword] = useState(false),
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
+  const linkComplete = /^[a-f0-9]{64}$/.test(params.get("token") || "");
   const destination = safeNext(
     params.get("next"),
     admin ? "/admin" : "/account",
@@ -93,11 +94,21 @@ export function AuthForm({
           : mode === "forgot"
             ? "Request a secure password reset link."
             : mode === "reset"
-              ? "Use at least 6 characters for a customer account, or 12 for a staff account."
+              ? "Use at least 6 characters. A longer password is safer, especially for staff accounts."
               : "Sign in to pick up where you left off."}
       </p>
       <div className="panel">
-        {message ? (
+        {mode === "reset" && !linkComplete ? (
+          <>
+            <Notice
+              error
+              message="This page needs the full link from your reset email. Open that link again, or request a new one."
+            />
+            <Link className="btn primary" href="/forgot-password">
+              Request a new link
+            </Link>
+          </>
+        ) : message ? (
           <>
             <Notice message={message} />
             <Link className="btn primary" href="/login">

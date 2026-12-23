@@ -51,6 +51,12 @@ export function CookiePreferences() {
           Keep essential storage only
         </button>
       </div>
+      {choice && !applied && (
+        <p role="status">
+          {choice === "analytics" ? "Analytics" : "Essential-only"} preference
+          saved in this browser.
+        </p>
+      )}
       {error && (
         <p role="alert" className="notice error">
           Browser storage is unavailable, so your preference could not be saved.{" "}

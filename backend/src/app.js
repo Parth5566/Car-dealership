@@ -78,6 +78,14 @@ app.get(
     res.json({ status: "ok", database: "connected" });
   }),
 );
+// Public half of the key that signs mail handed to the website.
+app.get("/api/v1/mail-key", (req, res) =>
+  res.json({
+    key: require("./lib/mail-relay").relayPublicKey(
+      require("./config/env").secret,
+    ),
+  }),
+);
 app.use("/api/v1/auth", require("./routes/auth").router);
 app.use("/api/v1", require("./routes/public").router);
 app.use("/api/v1", require("./routes/blog").publicRouter);
