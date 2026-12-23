@@ -1,6 +1,35 @@
 import "server-only";
 export const base = process.env.API_URL || "http://127.0.0.1:5001";
 export { site } from "./site";
+// Render's free server sleeps when idle and can take about a minute to start.
+// Live data waits for it behind the page's loading screen instead of failing.
+const wakeDeadline = 50000;
+const starting = (status: number) => [502, 503, 504].includes(status);
+async function read(url: string, revalidate?: number) {
+  // Reusable data has a last good copy or a built-in default, and the page
+  // layout depends on it, so it never holds up the whole page.
+  if (revalidate)
+    return fetch(url, {
+      next: { revalidate },
+      signal: AbortSignal.timeout(5000),
+    });
+  const until = Date.now() + wakeDeadline;
+  for (;;) {
+    const left = until - Date.now();
+    try {
+      const response = await fetch(url, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(Math.max(left, 1)),
+      });
+      if (!starting(response.status) || until - Date.now() < 2000)
+        return response;
+      await response.body?.cancel().catch(() => {});
+    } catch (error) {
+      if (until - Date.now() < 2000) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+}
 export async function serverApi<T = any>(
   path: string,
   // Seconds a successful response may be reused. Once it expires the last good
@@ -9,10 +38,7 @@ export async function serverApi<T = any>(
   revalidate?: number,
 ): Promise<{ data: T | null; error: string | null; status?: number }> {
   try {
-    const r = await fetch(base + "/api/v1" + path, {
-      ...(revalidate ? { next: { revalidate } } : { cache: "no-store" }),
-      signal: AbortSignal.timeout(5000),
-    });
+    const r = await read(base + "/api/v1" + path, revalidate);
     if (!r.ok) {
       const payload = await r.json().catch(() => null);
       return {

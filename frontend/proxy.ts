@@ -47,7 +47,7 @@ export async function proxy(req: NextRequest) {
     try {
       const r = await fetchRead(
         `${api}/api/v1/blog/${encodeURIComponent(article[1])}`,
-        { cache: "no-store", signal: AbortSignal.timeout(5000) },
+        { cache: "no-store", signal: AbortSignal.timeout(20000) },
       );
       if (r.status === 404 || r.status === 422)
         return NextResponse.rewrite(new URL("/article-unavailable", req.url));
@@ -75,7 +75,7 @@ export async function proxy(req: NextRequest) {
     try {
       const r = await fetchRead(
         `${api}/api/v1/seo/listings/${listing[1] || listing[3]}`,
-        { cache: "no-store", signal: AbortSignal.timeout(5000) },
+        { cache: "no-store", signal: AbortSignal.timeout(20000) },
       );
       if (r.status === 404 || r.status === 422)
         return NextResponse.rewrite(new URL("/listing-unavailable", req.url));

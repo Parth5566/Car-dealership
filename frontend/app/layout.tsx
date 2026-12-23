@@ -12,6 +12,8 @@ import { StructuredData } from "@/components/structured-data";
 import { FloatingContact } from "@/components/floating-contact";
 import { resolveBusiness } from "@/lib/business";
 import { Analytics } from "@/components/analytics";
+// Allow time for the API to wake up; see lib/server.ts.
+export const maxDuration = 60;
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: {

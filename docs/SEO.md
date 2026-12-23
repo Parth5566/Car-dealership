@@ -28,20 +28,20 @@ This pass implements and tests the site's technical SEO foundation. Search index
 
 ## Page coverage
 
-| Pages                                                                           | Search policy                                                                             | Structured data                                                                                      |
-| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `/`                                                                             | Indexable                                                                                 | Business, website, webpage, visible shared FAQ                                                       |
-| `/cars`, `/commercial`                                                          | Base routes indexable; query-filter pages noindex with base canonical                     | Collection, breadcrumbs, real inventory items, visible shared FAQ                                    |
-| `/about`, `/contact`                                                            | Indexable                                                                                 | About/contact page, breadcrumbs, visible shared FAQ                                                  |
-| `/finance`, `/selling-guide`                                                    | Indexable                                                                                 | Webpage, breadcrumbs, visible shared FAQ                                                             |
-| `/emi-calculator`                                                               | Indexable                                                                                 | Webpage, free web application, breadcrumbs, visible shared FAQ                                       |
-| `/car-valuation`                                                                | Indexable                                                                                 | Webpage, free web application, breadcrumbs                                                           |
-| `/discounts`                                                                    | Indexable                                                                                 | Collection, breadcrumbs, visible shared FAQ; no invented financial value or sale price for campaigns |
-| `/vehicles/:id/:slug`                                                           | Real public listings indexable; samples noindex; removed/sold/unpublished IDs unavailable | Product + car/vehicle and breadcrumbs for real inventory                                             |
-| `/cars/:id`                                                                     | Redirects to the canonical listing                                                        | Canonical destination carries the schema                                                             |
-| `/compare`                                                                      | Indexable base page with comparison guidance; visitor selections are not added to SEO URLs | Webpage, breadcrumbs and visible shared FAQ; no fabricated product inventory                        |
-| `/policies/:slug`                                                               | Existing noindex retained while documents remain drafts                                   | Sitewide business/website context                                                                    |
-| Login, signup, reset, session, saved, sell, account, test-drive and admin pages | Existing noindex/authentication retained; excluded from sitemap                           | No private customer or staff data is added to schema or `llms.txt`                                   |
+| Pages                                                                           | Search policy                                                                              | Structured data                                                                                      |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `/`                                                                             | Indexable                                                                                  | Business, website, webpage, visible shared FAQ                                                       |
+| `/cars`, `/commercial`                                                          | Base routes indexable; query-filter pages noindex with base canonical                      | Collection, breadcrumbs, real inventory items, visible shared FAQ                                    |
+| `/about`, `/contact`                                                            | Indexable                                                                                  | About/contact page, breadcrumbs, visible shared FAQ                                                  |
+| `/finance`, `/selling-guide`                                                    | Indexable                                                                                  | Webpage, breadcrumbs, visible shared FAQ                                                             |
+| `/emi-calculator`                                                               | Indexable                                                                                  | Webpage, free web application, breadcrumbs, visible shared FAQ                                       |
+| `/car-valuation`                                                                | Indexable                                                                                  | Webpage, free web application, breadcrumbs                                                           |
+| `/discounts`                                                                    | Indexable                                                                                  | Collection, breadcrumbs, visible shared FAQ; no invented financial value or sale price for campaigns |
+| `/vehicles/:id/:slug`                                                           | Real public listings indexable; samples noindex; removed/sold/unpublished IDs unavailable  | Product + car/vehicle and breadcrumbs for real inventory                                             |
+| `/cars/:id`                                                                     | Redirects to the canonical listing                                                         | Canonical destination carries the schema                                                             |
+| `/compare`                                                                      | Indexable base page with comparison guidance; visitor selections are not added to SEO URLs | Webpage, breadcrumbs and visible shared FAQ; no fabricated product inventory                         |
+| `/policies/:slug`                                                               | Existing noindex retained while documents remain drafts                                    | Sitewide business/website context                                                                    |
+| Login, signup, reset, session, saved, sell, account, test-drive and admin pages | Existing noindex/authentication retained; excluded from sitemap                            | No private customer or staff data is added to schema or `llms.txt`                                   |
 
 No universal schema is required on every page. Markup here describes content the website actually provides. Adding unsupported ratings, fake reviews or misleading services would not improve this implementation.
 
@@ -118,11 +118,11 @@ References: [Google developer SEO guidance](https://developers.google.com/search
 
 These files are generated by Next.js; do not add duplicate static files under `public`:
 
-| Public URL | Source |
-| --- | --- |
-| `/sitemap.xml` | `frontend/app/sitemap.ts` |
-| `/robots.txt` | `frontend/app/robots.ts` |
-| `/llms.txt` | `frontend/app/llms.txt/route.ts` |
+| Public URL     | Source                           |
+| -------------- | -------------------------------- |
+| `/sitemap.xml` | `frontend/app/sitemap.ts`        |
+| `/robots.txt`  | `frontend/app/robots.ts`         |
+| `/llms.txt`    | `frontend/app/llms.txt/route.ts` |
 
 The sitemap now covers all 13 public discovery pages, including insurance, comparison and the blog index, plus all eligible real listings and published articles from the API. Vehicle and article modification dates and public media URLs are included. Drafts, scheduled future posts, sample vehicles, account/admin pages and the currently noindex policy documents remain excluded. It is request-generated; publication does not require rebuilding the frontend. The API must be available to generate the complete sitemap.
 

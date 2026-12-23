@@ -1,0 +1,16 @@
+name: Keep the API awake
+# Render's free server sleeps after about 15 idle minutes. GitHub may run this
+# late, and pauses it after 60 days without a commit (re-enable it in Actions).
+on:
+  schedule:
+    - cron: "3-59/8 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: keep-awake
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - run: curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 10 --max-time 60 https://car-dealership-96gs.onrender.com/api/v1/health
